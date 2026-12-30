@@ -18,6 +18,9 @@ const SPONSOR_URL: &str = "https://winc.si/sponsor";
 /// 链接文字与其后外链箭头之间的距离，加上箭头的宽度（逻辑像素）。
 pub const LINK_ICON_W: f32 = 6.0 + 9.0;
 
+/// 链接组件悬停底色左侧的内边距；其右侧的内边距为 `SETTINGS_GLYPH_PAD`。
+pub const LINK_PAD_LEFT: f32 = 10.0;
+
 /// 产品名称，与 README 的标题和 macOS 应用包的显示名一致：显示在「关于」页顶部、开始页，
 /// 以及没有打开目录时的窗口标题中。命令行命令仍是小写的 `winc`。
 pub const PRODUCT_NAME: &str = "Winc";
@@ -104,7 +107,7 @@ pub fn about_link(setting: Setting) -> Option<String> {
 /// 返回链接实际占的区域：右缘与控件 `control` 对齐，宽为内容宽 `content` 加左右内边距，不超过
 /// 控件；悬停底色和点击范围都取这一块。
 pub fn value_area(control: Rect, content: f32) -> Rect {
-    let w = (content + 10.0 + SETTINGS_GLYPH_PAD).min(control.w);
+    let w = (content + LINK_PAD_LEFT + SETTINGS_GLYPH_PAD).min(control.w);
     Rect::new(control.right() - w, control.y, w, control.h)
 }
 

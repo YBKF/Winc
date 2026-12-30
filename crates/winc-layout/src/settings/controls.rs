@@ -581,9 +581,8 @@ pub(super) fn control_rect(setting: Setting, row: Rect, editing: bool) -> Rect {
         {
             (SETTINGS_COMMAND_W, SETTINGS_CONTROL_H)
         }
-        SettingControl::Command | SettingControl::Choice | SettingControl::Link => {
-            (SETTINGS_CHOICE_W, SETTINGS_CONTROL_H)
-        }
+        SettingControl::Command | SettingControl::Choice => (SETTINGS_CHOICE_W, SETTINGS_CONTROL_H),
+        SettingControl::Link => (row.w, SETTINGS_CONTROL_H),
         // 产品信息铺满整行。
         SettingControl::Product | SettingControl::Preview => return row,
         SettingControl::Checks => return plugins::checks_rect(row),

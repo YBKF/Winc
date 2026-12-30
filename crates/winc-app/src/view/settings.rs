@@ -750,10 +750,27 @@ fn draw_import_preview(
 /// 悬停时只在内容处铺悬停底色（[`winc_layout::value_area`]），点击范围与之相同。
 fn draw_link(app: &App, frame: &mut Frame<'_>, row: &SettingRow, clip: Rect) {
     let p = &*app.palette;
-    let text = winc_layout::about_value(row.setting).unwrap_or_default();
-    let text_w = frame.measure(Font::ui(app.fonts.ui), &text);
     let icon_w = winc_layout::LINK_ICON_W;
-    let area = winc_layout::value_area(row.control, text_w + icon_w);
+    let text_room =
+        (row.control.w - winc_layout::LINK_PAD_LEFT - SETTINGS_GLYPH_PAD - icon_w).max(0.0);
+    let font = Font::ui(app.fonts.ui);
+
+    let text = winc_layout::about_value(row.setting).unwrap_or_default();
+    let text_w = frame.measure(font, &text);
+
+    // 仅在超长时截短，尽量不引入额外开销
+    let shown = if text_w <= text_room {
+        Cow::Borrowed(text.as_str())
+    } else {
+        ellipsize(frame, &text, app.fonts.ui, text_room)
+    };
+
+    let shown_w = match &shown {
+        std::borrow::Cow::Borrowed(_) => text_w,
+        std::borrow::Cow::Owned(s) => frame.measure(font, s),
+    };
+
+    let area = winc_layout::value_area(row.control, shown_w + icon_w);
     if app.settings.hover == Some(SettingsPart::Link(row.setting)) {
         frame.rect_clipped(area, RADIUS_ROW, p.hover, clip);
     }
@@ -764,14 +781,15 @@ fn draw_link(app: &App, frame: &mut Frame<'_>, row: &SettingRow, clip: Rect) {
     } else {
         icons::external(frame, center, p.text_dim, clip);
     }
+
     ui_text(
         frame,
         app,
-        right - icon_w - text_w,
+        right - icon_w - shown_w,
         area,
-        &text,
+        &shown,
         p.text_muted,
-        clip,
+        clip.intersect(area),
     );
 }
 
